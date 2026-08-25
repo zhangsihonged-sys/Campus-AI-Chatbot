@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CampusMate Student Services</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 700px;
+            margin: 40px auto;
+            padding: 0 20px;
+            background: #f2f6fb;
+        }
+
+        h1 { color: #12355b; }
+
+        #chatBox {
+            height: 420px;
+            padding: 15px;
+            overflow-y: auto;
+            border: 1px solid #cccccc;
+            border-radius: 8px;
+            background: white;
+        }
+
+        .message {
+            margin: 10px 0;
+            padding: 10px;
+            border-radius: 8px;
+            white-space: pre-wrap;
+        }
+
+        .user { text-align: right; background: #dbeafe; }
+        .bot { background: #eeeeee; }
+
+        .controls {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        #question {
+            flex: 1;
+            padding: 10px;
+        }
+
+        button, select { padding: 10px; }
+    </style>
+</head>
+
+<body>
+    <h1>CampusMate</h1>
+    <p>Student Services Assistant</p>
+
+    <div id="chatBox"></div>
+
+    <div class="controls">
+        <input id="question" placeholder="Type your question...">
+        <button onclick="sendQuestion()">Send</button>
+    </div>
+
+    <script>
+        const chatBox = document.getElementById("chatBox");
+        const questionInput = document.getElementById("question");
+        function addMessage(text, sender) {
+            const message = document.createElement("div");
+            message.className = "message " + sender;
+            message.textContent = text;
+            chatBox.appendChild(message);
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        async function sendQuestion() {
+            const question = questionInput.value.trim();
+            if (!question) return;
+
+            addMessage(question, "user");
+            questionInput.value = "";
+
+            const response = await fetch("/api/chat", {
+                method: "POST",
+                headers: {"Content-Type": "application/json"},
+                body: JSON.stringify({message: question})
+            });
+
+            const data = await response.json();
+            let answer = data.answer;
+
+            if (data.handoff) {
+                answer += "\n\nHuman handover is recommended.";
+            }
+
+            addMessage(answer, "bot");
+        }
+
+        questionInput.addEventListener("keydown", function(event) {
+            if (event.key === "Enter") sendQuestion();
+        });
+
+        addMessage("Hello! I am CampusMate. How can I help you?", "bot");
+    </script>
+</body>
+</html>
